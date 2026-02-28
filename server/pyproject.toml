@@ -22,7 +22,6 @@ dependencies = [
     "pluggy>=0.6.0,<2.0",
     "pyramid>=2",
     "repoze.lru>=0.6",
-    "requests>=2.3.0",
     "strictyaml",
     "waitress>=1.0.1",
     'ruamel.yaml',
