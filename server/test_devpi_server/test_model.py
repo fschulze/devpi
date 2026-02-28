@@ -3,6 +3,7 @@ from __future__ import annotations
 from devpi_common.archive import Archive
 from devpi_common.archive import zip_dict
 from devpi_common.metadata import splitbasename
+from devpi_common.types import VersionStr
 from devpi_server.config import hookimpl
 from devpi_server.filestore import get_hashes
 from devpi_server.model import InvalidIndexconfig
@@ -491,6 +492,29 @@ class TestStage:
         pypistage.mock_simple("someproject",
             "<a href='someproject-1.0.zip' /a>")
         assert not stage.get_versiondata("someproject", "2.0")
+
+    def test_long_description(self, stage):
+        from devpi_server.model import VERSIONDATA_DESCRIPTION_SIZE_THRESHOLD
+
+        snippet = "this is some description repeated many times"
+        count = (VERSIONDATA_DESCRIPTION_SIZE_THRESHOLD // len(snippet)) + 1
+        description = snippet * count
+        assert len(description) > VERSIONDATA_DESCRIPTION_SIZE_THRESHOLD
+        stage.set_versiondata(dict(name="foo", version="1.0", description=description))
+        metadata = (
+            stage.key_versionmetadata("foo", VersionStr("1.0"))
+            .with_resolved_parent()
+            .get_mutable()
+        )
+        assert isinstance(metadata["description"], dict)
+        entry = stage.filestore.get_file_entry(
+            f"{stage.username}/{stage.index}/{metadata['description']['relpath']}"
+        )
+        assert entry.file_get_content().decode() == description
+        verdata = stage.get_versiondata("foo", "1.0")
+        assert verdata["description"] == description
+        stage.del_versiondata("foo", "1.0")
+        assert not entry.file_exists()
 
     @pytest.mark.usefixtures("bases")
     def test_store_and_get_releasefile(self, stage):
