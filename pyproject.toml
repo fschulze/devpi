@@ -52,6 +52,7 @@ pytest = [
     "pytest-pdb",
     "pytest-sugar",
     "pytest-timeout",
+    "sqlparse",
     "tox",
     "webtest",
 ]
