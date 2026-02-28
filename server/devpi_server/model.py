@@ -1643,7 +1643,8 @@ class PrivateStage(BaseStage):
         self,
         project: NormalizedName | str,
         version: VersionStr | str,
-        cleanup: bool = True,  # noqa: ARG002,FBT001,FBT002
+        *,
+        cleanup: bool = True,
     ) -> None:
         project = normalize_name(project)
         version = VersionStr(version)
@@ -1664,7 +1665,7 @@ class PrivateStage(BaseStage):
             if not has_versions:
                 self.del_project(project)
 
-    def del_entry(self, entry, cleanup=True):
+    def del_entry(self, entry: BaseFileEntry, *, cleanup: bool = True) -> None:
         # we need to store project and version for use in cleanup part below
         project = entry.project
         version = entry.version
