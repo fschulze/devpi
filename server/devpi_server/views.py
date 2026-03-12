@@ -1115,7 +1115,7 @@ class PyPIView:
         if not request.has_permission(Permission.PkgRead):
             abort(request, 403, "package read forbidden")
 
-        metadata = linkstore.metadata
+        metadata = get_mutable_deepcopy(linkstore.metadata)
         if pushdata:
             keys = ", ".join(sorted(pushdata.keys()))
             return apiresult(400, f"unknown additional options: {keys}")
