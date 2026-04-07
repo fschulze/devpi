@@ -221,7 +221,7 @@ The default settings of *root/pypi* look like this::
       http://localhost:3141/root/pypi:
         type=remote
         volatile=False
-        mirror_url=https://pypi.org/simple/
+        remote_url=https://pypi.org/simple/
         mirror_web_url_fmt=https://pypi.org/project/{name}/
         title=PyPI
 
