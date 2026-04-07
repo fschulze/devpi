@@ -222,7 +222,7 @@ The default settings of *root/pypi* look like this::
         type=remote
         volatile=False
         remote_url=https://pypi.org/simple/
-        mirror_web_url_fmt=https://pypi.org/project/{name}/
+        remote_web_url_fmt=https://pypi.org/project/{name}/
         title=PyPI
 
 .. _um_concept_server_end_points:
