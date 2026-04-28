@@ -26,7 +26,7 @@ release activities with Python.  Main features and usage scenarios:
   After files are first requested can work off-line and will 
   try to re-check with pypi every 30 minutes by default.
   Since version 3.0 you can :ref:`generically mirror from pypi-compatible
-  servers <mirror_index>`.  See :doc:`quickstart-pypimirror`.
+  servers <remote_index>`.  See :doc:`quickstart-pypimirror`.
 
 - **uploading, testing and staging with private indexes**: upload Python archives and 
   documentation to your own indexes.  Trigger testing of your uploaded release files 
