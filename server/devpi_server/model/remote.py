@@ -24,7 +24,6 @@ from .simpleapi import parse_index_v1_json
 from asyncio import Future
 from attrs import frozen
 from contextlib import ExitStack
-from devpi_common.types import VersionStr
 from devpi_common.types import cached_property
 from devpi_common.url import URL
 from devpi_server.config import hookimpl
@@ -710,16 +709,13 @@ class RemoteData:
     @contextlib.contextmanager
     def link_setter(self, filename: str) -> Iterator[dict]:
         project = self.project
-        (projectname, version, _pyver, _ext) = split_name_version_pyversion_ext(
+        (projectname, _version, _pyver, _ext) = split_name_version_pyversion_ext(
             project, filename
         )
         assert normalize_name(projectname) == project
-        version = VersionStr(version)
         stage = self.get_stage()
         key_remotefile = stage.key_remotefile(project, filename).with_resolved_parent()
-        key_simpledata = stage.key_simpledata(
-            project, (version, filename)
-        ).with_resolved_parent()
+        key_simpledata = stage.key_simpledata(project, filename).with_resolved_parent()
         with (
             key_remotefile.update() as remotefiledata,
             key_simpledata.update() as simpledata,
