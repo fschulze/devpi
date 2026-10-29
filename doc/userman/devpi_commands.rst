@@ -647,8 +647,10 @@ devpi command reference (server)
 
     storage options:
       --serverdir DIR       directory for server data. [~/.devpi/server]
-      --storage NAME        the storage backend to use. "sqla_lite": SQLite
-                            backend using SQLAlchemy with files on the filesystem,
+      --storage NAME        the storage backend to use. "sqla": Experimental
+                            generic backend using SQLAlchemy with files on the
+                            filesystem, "sqla_lite": SQLite backend using
+                            SQLAlchemy with files on the filesystem,
                             "sqla_pg8000": Postgresql backend using SQLAlchemy
                             with files in DB [sqla_lite]
 
@@ -726,8 +728,10 @@ devpi command reference (server)
                             path to .json or .yaml logger configuration file.
                             [None]
       --serverdir DIR       directory for server data. [~/.devpi/server]
-      --storage NAME        the storage backend to use. "sqla_lite": SQLite
-                            backend using SQLAlchemy with files on the filesystem,
+      --storage NAME        the storage backend to use. "sqla": Experimental
+                            generic backend using SQLAlchemy with files on the
+                            filesystem, "sqla_lite": SQLite backend using
+                            SQLAlchemy with files on the filesystem,
                             "sqla_pg8000": Postgresql backend using SQLAlchemy
                             with files in DB [sqla_lite]
       --include-mirrored-files
@@ -762,8 +766,10 @@ devpi command reference (server)
                             path to .json or .yaml logger configuration file.
                             [None]
       --serverdir DIR       directory for server data. [~/.devpi/server]
-      --storage NAME        the storage backend to use. "sqla_lite": SQLite
-                            backend using SQLAlchemy with files on the filesystem,
+      --storage NAME        the storage backend to use. "sqla": Experimental
+                            generic backend using SQLAlchemy with files on the
+                            filesystem, "sqla_lite": SQLite backend using
+                            SQLAlchemy with files on the filesystem,
                             "sqla_pg8000": Postgresql backend using SQLAlchemy
                             with files in DB [sqla_lite]
       --no-root-pypi        don't create root/pypi on server initialization.
@@ -819,8 +825,10 @@ devpi command reference (server)
                             run as a replica of the specified primary server
                             [None]
       --serverdir DIR       directory for server data. [~/.devpi/server]
-      --storage NAME        the storage backend to use. "sqla_lite": SQLite
-                            backend using SQLAlchemy with files on the filesystem,
+      --storage NAME        the storage backend to use. "sqla": Experimental
+                            generic backend using SQLAlchemy with files on the
+                            filesystem, "sqla_lite": SQLite backend using
+                            SQLAlchemy with files on the filesystem,
                             "sqla_pg8000": Postgresql backend using SQLAlchemy
                             with files in DB [sqla_lite]
       --no-root-pypi        don't create root/pypi on server initialization.
@@ -854,8 +862,10 @@ devpi command reference (server)
                             path to .json or .yaml logger configuration file.
                             [None]
       --serverdir DIR       directory for server data. [~/.devpi/server]
-      --storage NAME        the storage backend to use. "sqla_lite": SQLite
-                            backend using SQLAlchemy with files on the filesystem,
+      --storage NAME        the storage backend to use. "sqla": Experimental
+                            generic backend using SQLAlchemy with files on the
+                            filesystem, "sqla_lite": SQLite backend using
+                            SQLAlchemy with files on the filesystem,
                             "sqla_pg8000": Postgresql backend using SQLAlchemy
                             with files in DB [sqla_lite]
       --passwd PASSWD       password to set for the user. [None]
@@ -875,8 +885,10 @@ devpi command reference (server)
       -c CONFIGFILE, --configfile CONFIGFILE
                             Config file to use. [None]
       --serverdir DIR       directory for server data. [~/.devpi/server]
-      --storage NAME        the storage backend to use. "sqla_lite": SQLite
-                            backend using SQLAlchemy with files on the filesystem,
+      --storage NAME        the storage backend to use. "sqla": Experimental
+                            generic backend using SQLAlchemy with files on the
+                            filesystem, "sqla_lite": SQLite backend using
+                            SQLAlchemy with files on the filesystem,
                             "sqla_pg8000": Postgresql backend using SQLAlchemy
                             with files in DB [sqla_lite]
       --indexer-backend NAME
