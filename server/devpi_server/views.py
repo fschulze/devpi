@@ -1570,9 +1570,6 @@ class PyPIView:
     @view_config(route_name="/{user}/{index}/{project}",
                  accept="application/json", request_method="GET")
     def project_get(self) -> Response:
-        if not json_preferred(self.request):
-            apireturn(415, "unsupported media type %s" %
-                      self.request.headers.items())
         result_version = get_result_version(self.request)
         perstage = 'ignore_bases' in self.request.GET
         context = self.context
