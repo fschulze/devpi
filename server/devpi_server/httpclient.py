@@ -19,6 +19,7 @@ AGENT_PYTHON_VERSION = f"(py{sys.version.split()[0]}; {sys.platform})"
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from contextlib import ExitStack
+    from typing import Any
 
 
 def get_caller_location(stacklevel: int = 2) -> str:
@@ -50,6 +51,9 @@ class FatalResponse:
     def __iter__(self) -> Iterator:
         yield self
         yield self.reason_phrase
+
+    def json(self) -> None:
+        return
 
     def close(self) -> None:
         pass
@@ -163,6 +167,7 @@ class HTTPClient:
         *,
         data: dict | None = None,
         files: dict | None = None,
+        json: Any | None = None,
         timeout: float | None = None,
         extra_headers: dict | None = None,
     ) -> GetResponse:
@@ -175,6 +180,7 @@ class HTTPClient:
                 data=data,
                 files=files,
                 headers=headers,
+                json=json,
                 timeout=timeout or self.timeout,
             )
         except self.Errors as e:
