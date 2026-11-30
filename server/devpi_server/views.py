@@ -113,6 +113,10 @@ def _select_simple_content_type(request):
     return "text_html"
 
 
+def get_xom(request: Request) -> XOM:
+    return request.registry["xom"]
+
+
 def is_simple_json(request):
     return _select_simple_content_type(request) == SIMPLE_API_V1_JSON
 

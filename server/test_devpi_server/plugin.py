@@ -1164,6 +1164,9 @@ class Mapp(MappMixin):
         r.file_url = make_file_url(basename, content, stagename=indexname)
         r.file_url_no_hash = make_file_url(
             basename, content, stagename=indexname, add_hash=False)
+        r.file_relpath = r.file_url_no_hash.removeprefix(
+            f"http://localhost/{indexname}/"
+        )
         return r
 
     def push(self, name, version, index, indexname=None, code=200):
@@ -1329,16 +1332,28 @@ class FunctionalResponseWrapper:
         self.res = response
 
     @property
-    def status_code(self):
-        return self.res.status_code
-
-    @property
     def body(self):
         return self.res.content
 
     @property
+    def headers(self):
+        return self.res.headers
+
+    @property
     def json(self):
         return self.res.json()
+
+    @property
+    def location(self):
+        return self.res.headers["location"]
+
+    @property
+    def request(self):
+        return self.res.request
+
+    @property
+    def status_code(self):
+        return self.res.status_code
 
 
 class FunctionalTestApp(TestApp):
