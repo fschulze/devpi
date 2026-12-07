@@ -80,6 +80,7 @@ if TYPE_CHECKING:
     from devpi_server.normalized import NormalizedName
     from devpi_server.readonly import DictViewReadonly
     from typing import Any
+    from typing import Literal
 
 
 def run_passwd(root, username, password=None, pwhash=None):
@@ -874,6 +875,16 @@ class BaseIndex:
         for traversed_index in self.index_bases.iter_indexes():
             yield traversed_index.index
 
+    def yank_releasefile(
+        self, link: ELink, reason: Literal[False] | str
+    ) -> ELink | None:
+        raise NotImplementedError
+
+    def yank_version(
+        self, project: NormalizedName, version: str, reason: Literal[False] | str
+    ) -> list[ELink]:
+        raise NotImplementedError
+
     def __acl__(self):
         permissions = (
             Permission.DelEntry,
@@ -884,6 +895,7 @@ class BaseIndex:
             Permission.PkgRead,
             Permission.ToxresultUpload,
             Permission.Upload,
+            Permission.Yank,
         )
         restrict_modify = self.xom.config.restrict_modify
         acl: list[tuple] = []
