@@ -19,3 +19,4 @@ class Permission(StrEnum):
     UserLogin = "user_login"
     UserModify = "user_modify"
     UserModifyPassword = "user_modify_password"
+    Yank = "yank"
