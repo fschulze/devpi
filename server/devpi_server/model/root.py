@@ -112,7 +112,7 @@ class RootModel:
                 return user
         return None
 
-    def get_userlist(self):
+    def get_userlist(self) -> list[User]:
         # using iter_ulidkey_values pre-fetches values of users
         # which are then used in User
         return [
