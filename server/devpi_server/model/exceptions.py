@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 
 class InvalidConfig(Exception, ABC):
-    def __init__(self, messages):
+    def __init__(self, messages: list[str] | str) -> None:
         if isinstance(messages, str):
             messages = [messages]
         self.messages = messages

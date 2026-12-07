@@ -143,7 +143,7 @@ class User:
         d["indexes"] = self.get_indexes()
         return d
 
-    def get_indexes(self):
+    def get_indexes(self) -> dict[str, dict]:
         key_index = self.key_index.with_resolved_parent()
         return {
             key.params["index"]: get_mutable_deepcopy(value)

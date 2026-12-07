@@ -862,7 +862,7 @@ class Mapp(MappMixin):
             self.testapp.set_auth(user, password)
             self.auth = user, password
 
-    def login_root(self):
+    def login_root(self) -> None:
         self.login("root", "")
 
     def logout(self):
@@ -983,7 +983,7 @@ class Mapp(MappMixin):
             return r.json["message"]
         return None
 
-    def modify_index(self, indexname, indexconfig, code=200):
+    def modify_index(self, indexname: str, indexconfig: dict, code: int = 200) -> Any:
         if "/" in indexname:
             user, index = indexname.split("/")
         else:

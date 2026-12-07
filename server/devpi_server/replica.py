@@ -57,6 +57,7 @@ import traceback
 
 
 if TYPE_CHECKING:
+    from .config import Config
     from .filestore import MutableFileEntry
     from .httpclient import GetResponse
     from .httpclient import HTTPClient
@@ -73,6 +74,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from collections.abc import Sequence
     from contextlib import ExitStack
+    from typing import Any
 
     FileReplicationSharedDataHandler = Callable[
         ["IndexType", int, AbsPath, str, DictViewReadonly | Deleted, int], None
@@ -91,7 +93,7 @@ MAX_REPLICA_BLOCK_TIME = 30.0
 REPLICA_USER_NAME = "+replica"
 REPLICA_REQUEST_TIMEOUT = MAX_REPLICA_BLOCK_TIME * 1.25
 REPLICA_MULTIPLE_TIMEOUT = REPLICA_REQUEST_TIMEOUT / 2
-REPLICA_AUTH_MAX_AGE = REPLICA_REQUEST_TIMEOUT + 0.1
+REPLICA_AUTH_MAX_AGE = REPLICA_REQUEST_TIMEOUT + 1
 REPLICA_CHUNK_SIZE = 65536
 REPLICA_CONTENT_TYPE_V2 = "application/x-devpi-replica-changes-v2"
 REPLICA_CONTENT_TYPE_V2_STREAM = "application/x-devpi-replica-stream-v2"
@@ -140,7 +142,7 @@ class IndexType:
         return self._index_type == other_type
 
 
-def get_auth_serializer(config):
+def get_auth_serializer(config: Config) -> itsdangerous.TimedSerializer:
     return itsdangerous.TimedSerializer(
         config.get_replica_secret(), signer_kwargs={"digest_method": sha256}
     )
@@ -175,7 +177,8 @@ def devpiserver_get_identity(request, credentials):
     auth_serializer = get_auth_serializer(request.registry["xom"].config)
     try:
         sent_uuid = auth_serializer.loads(
-            authorization.params, max_age=REPLICA_AUTH_MAX_AGE)
+            authorization.params, max_age=int(REPLICA_AUTH_MAX_AGE)
+        )
     except itsdangerous.SignatureExpired:
         raise HTTPForbidden("Authorization expired.")
     except itsdangerous.BadData:
@@ -451,7 +454,7 @@ class ReplicaHTTPClient:
             extra_headers=extra_headers,
         )
 
-    def get_extra_headers(self, extra_headers):
+    def get_extra_headers(self, extra_headers: dict[str, Any] | None) -> dict[str, Any]:
         # make a copy of extra_headers
         extra_headers = {} if extra_headers is None else dict(extra_headers)
         # we call it each time, as the primary_uuid will be updated as
