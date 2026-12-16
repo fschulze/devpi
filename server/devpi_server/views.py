@@ -33,7 +33,6 @@ from devpi_common.types import ensure_unicode
 from devpi_common.url import URL
 from devpi_common.validation import is_valid_archive_name
 from html import escape
-from http import HTTPStatus
 from lazy import lazy
 from operator import attrgetter
 from pathlib import Path
@@ -1103,6 +1102,10 @@ class PyPIView:
             return apiresult(
                 400, f"there are no files for {name} {version} on stage {stage.name}"
             )
+        try:
+            targetindex = pushdata.pop("targetindex")
+        except KeyError:
+            return apiresult(400, "targetindex missing")
 
         # first, get all the links related to the source "to push" release
         try:
@@ -1134,10 +1137,7 @@ class PyPIView:
         if not request.has_permission(Permission.PkgRead):
             abort(request, 403, "package read forbidden")
 
-        targetindex = pushdata.pop("targetindex", None)
         metadata = linkstore.metadata
-        if targetindex is None:
-            return self._push_external(name, version, links, metadata, pushdata)
         if pushdata:
             keys = ", ".join(sorted(pushdata.keys()))
             return apiresult(400, f"unknown additional options: {keys}")
@@ -1167,54 +1167,6 @@ class PyPIView:
         except BadGateway as e:
             return apiresult(502, e.args[0])
         return apiresult(200, result=results, type="actionlog")
-
-    def _push_external(self, name, version, links, metadata, pushdata):
-        request = self.request
-        if not request.has_permission(Permission.Upload):
-            return apiresult(
-                403,
-                "upload permission on current index required to push to external index",
-            )
-        results: list = []
-        register_project = pushdata.pop("register_project", False)
-        posturl = pushdata["posturl"]
-        pypiauth = f"{pushdata['username']}:{pushdata['password']}".encode()
-        extra_headers = {"Authorization": f"Basic {b64encode(pypiauth).decode()}"}
-        # prepare metadata for submission
-        metadata[":action"] = "submit"
-        ok_codes = {HTTPStatus.OK, HTTPStatus.CREATED}
-        if register_project:
-            self.log.info("registering %s %s to %s", name, version, posturl)
-            try:
-                r = self.xom.http.post(
-                    posturl, data=metadata, extra_headers=extra_headers
-                )
-                r.close()
-            except Exception as e:  # noqa: BLE001
-                exc_msg = lazy_format_exception_only(e)
-                results.append((-1, "exception on register:", str(exc_msg)))
-                return apiresult(502, result=results, type="actionlog")
-            self.log.debug("register returned: %s", r.status_code)
-            results.append((r.status_code, "register", name, version))
-            proceed = r.status_code in ok_codes | {HTTPStatus.GONE}
-        else:
-            proceed = True
-        if proceed:
-            for link in links["releasefile"]:
-                results.extend(
-                    self._push_external_release(link, metadata, posturl, extra_headers)
-                )
-            if doczip_link := next(iter(links["doczip"]), None):
-                results.extend(
-                    self._push_external_doczip(
-                        doczip_link, metadata, posturl, extra_headers
-                    )
-                )
-        return (
-            apiresult(200, result=results, type="actionlog")
-            if results[-1][0] in ok_codes
-            else apiresult(502, result=results, type="actionlog")
-        )
 
     def _push_external_release(self, link, metadata, posturl, extra_headers):
         results: list = []
