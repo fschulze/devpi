@@ -159,7 +159,6 @@ exclude = [
     "test_devpi_server/test_view_auth.py",
     "test_devpi_server/test_views.py",
     "test_devpi_server/test_views_patch.py",
-    "test_devpi_server/test_views_push_external.py",
     "test_devpi_server/test_views_status.py",
 ]
 
