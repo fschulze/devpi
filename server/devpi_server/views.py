@@ -1039,7 +1039,7 @@ class PyPIView:
         route_name="/{user}/{index}", request_method="PUT")
     @view_config(
         route_name="/{user}/{index}/", request_method="PUT")
-    def index_create(self) -> None:
+    def index_create(self) -> Response:
         username = self.context.username
         user = self.model.get_user(username)
         if user is None:
@@ -1060,6 +1060,11 @@ class PyPIView:
             apireturn(403, "no permission to create index %s/%s" % (
                 self.context.username, self.context.index))
         json = getjson(self.request)
+        if not self.request.has_permission(Permission.IndexCreateRemote):
+            return apiresult(
+                HTTPForbidden,
+                f"no permission to create index {self.context.username}/{self.context.index} of type remote",
+            )
         try:
             stage = self.context.user.create_stage(self.context.index, **json)
             ixconfig = stage.ixconfig_mutable

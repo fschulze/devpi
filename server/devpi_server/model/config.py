@@ -4,11 +4,10 @@ from .exceptions import InvalidIndexconfig
 from .exceptions import MissingValueConfigError
 from attrs import define
 from attrs import field
+from devpi_server.authorization import SpecialPrincipals
 from devpi_server.markers import NotSet
 from devpi_server.markers import notset
 from devpi_server.normalized import normalize_name
-from pyramid.authorization import Authenticated
-from pyramid.authorization import Everyone
 from typing import Generic
 from typing import TYPE_CHECKING
 from typing import TypeVar
@@ -16,6 +15,7 @@ from typing import TypeVar
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from collections.abc import Iterable
     from collections.abc import Sequence
     from typing import Any
 
@@ -201,12 +201,18 @@ class UniqueTuple(tuple):
     __slots__ = ()
 
 
+SPECIAL_USERNAMES = {
+    ":ANONYMOUS:": SpecialPrincipals.Everyone,
+    ":AUTHENTICATED:": SpecialPrincipals.Authenticated,
+    ":USER:": None,
+}
+
+
 def ensure_acl_list(data: Any) -> list[str]:
-    data = ensure_list(data)
-    for index, name in enumerate(data):
-        if name.upper() in (":ANONYMOUS:", ":AUTHENTICATED:"):
-            data[index] = name.upper()
-    return data
+    return [
+        uname if (uname := name.upper()) in SPECIAL_USERNAMES else name
+        for name in ensure_list(data)
+    ]
 
 
 def ensure_boolean(value):
@@ -230,15 +236,8 @@ def ensure_list(data: Any) -> list[str]:
     return list(filter(None, (x.strip() for x in data.split(","))))
 
 
-def get_principals(value):
-    principals = set(value)
-    if ":AUTHENTICATED:" in principals:
-        principals.remove(":AUTHENTICATED:")
-        principals.add(Authenticated)
-    if ":ANONYMOUS:" in principals:
-        principals.remove(":ANONYMOUS:")
-        principals.add(Everyone)
-    return principals
+def get_principals(value: Iterable[str]) -> set[str | SpecialPrincipals]:
+    return {SPECIAL_USERNAMES.get(name) or name for name in value}
 
 
 def normalize_bases(model, bases):

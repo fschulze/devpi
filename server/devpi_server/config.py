@@ -465,6 +465,17 @@ def add_permission_options(
     pluginmanager: PluginManager,  # noqa: ARG001 - call convention
 ) -> None:
     parser.addoption(
+        "--acl-index-create-remote",
+        action="store",
+        default=None,
+        help="specify who is allowed to create remote indexes. "
+        "Multiple users and groups are separated by commas. "
+        "Groups need to be prefixed with a colon like this: ':group'. "
+        "By default only 'root' can create remote indexes. ",
+        metavar="SPEC",
+        type=str,
+    )
+    parser.addoption(
         "--acl-user-create",
         action="store",
         default=None,
@@ -1032,6 +1043,15 @@ class Config:
     @property
     def skip_import_type(self):
         return getattr(self.args, 'skip_import_type', None)
+
+    @cached_property
+    def principals_index_create_remote(self) -> frozenset[str]:
+        # avoid circular imports
+        from .model import ensure_acl_list
+        from .model import get_principals
+
+        users = self.args.acl_index_create_remote or ()
+        return frozenset(get_principals(ensure_acl_list(users)))
 
     @cached_property
     def principals_user_create(self) -> frozenset[str]:

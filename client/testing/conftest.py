@@ -249,6 +249,9 @@ def _liveserver(request, clientdir, indexer_backend_option, server_executable):
     check_call(request, [init_executable, "--no-root-pypi", "--root-passwd", "", *args])
     args.extend(indexer_backend_option)
     out = check_output(request, [server_executable, "-h"])
+    if b"--acl-index-create-remote" in out:
+        # set index create remote permission for test backward compatibility
+        args.extend(["--acl-index-create-remote", ":USER:"])
     if b"--acl-user-create" in out:
         # set user create permission for test backward compatibility
         args.extend(["--acl-user-create", ":ANONYMOUS:"])

@@ -533,8 +533,9 @@ devpi command reference (server)
                         [--proxy-timeout NUM] [--no-replica-streaming]
                         [--request-timeout NUM] [--offline-mode] [--serverdir DIR]
                         [--storage NAME] [--secretfile path] [--requests-only]
-                        [--acl-user-create SPEC] [--restrict-modify SPEC]
-                        [--autocreate-users] [--theme THEME] [--debug-macros]
+                        [--acl-index-create-remote SPEC] [--acl-user-create SPEC]
+                        [--restrict-modify SPEC] [--autocreate-users]
+                        [--theme THEME] [--debug-macros]
                         [--doc-iframe-sandbox SANDBOX]
                         [--documentation-path DOCUMENTATION_PATH]
                         [--keep-docs-packed] [--indexer-backend NAME]
@@ -663,6 +664,12 @@ devpi command reference (server)
                             replication thread. [False]
 
     permission options:
+      --acl-index-create-remote SPEC
+                            specify who is allowed to create remote indexes.
+                            Multiple users and groups are separated by commas.
+                            Groups need to be prefixed with a colon like this:
+                            ':group'. By default only 'root' can create remote
+                            indexes. [None]
       --acl-user-create SPEC
                             specify who is allowed to register users. Multiple
                             users and groups are separated by commas. Groups need

@@ -432,6 +432,9 @@ def makexom(
                     _storage_args[0] = f"{_storage_args[0]}{storage_options}"
             fullopts.extend(str(x) for x in _storage_args)
         config = parseoptions(pm, fullopts)
+        if config.args.acl_index_create_remote is None:
+            # BBB for tests
+            config.args.acl_index_create_remote = ":USER:"
         if config.args.acl_user_create is None:
             # BBB for tests
             config.args.acl_user_create = ":ANONYMOUS:"
@@ -1513,6 +1516,8 @@ def primary_host_port(primary_server_path, secretfile, storage_args):
         "--debug",
         "--role",
         "primary",
+        "--acl-index-create-remote",
+        ":USER:",
         "--acl-user-create",
         ":ANONYMOUS:",
         "--secretfile",

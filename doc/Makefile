@@ -220,7 +220,7 @@ regen.sample_undo:
 regen.server-fresh: regen.server-clean
 	-rm -rf $(TESTHOME)
 	devpi-init --serverdir=$(TESTHOME)/.devpi/server
-	devpi-gen-config --serverdir=$(TESTHOME)/.devpi/server --argon2-memory-cost 8 --argon2-parallelism 1 --argon2-time-cost 1 --acl-user-create=":ANONYMOUS:"
+	devpi-gen-config --serverdir=$(TESTHOME)/.devpi/server --argon2-memory-cost 8 --argon2-parallelism 1 --argon2-time-cost 1 --acl-index-create-remote=":USER:" --acl-user-create=":ANONYMOUS:"
 	supervisord -c gen-config/supervisord.conf
 	waitforports -t 60 3141
 

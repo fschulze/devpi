@@ -5,6 +5,7 @@ from .permission import Permission
 from devpi_common.types import cached_property
 from devpi_common.types import ensure_unicode
 from devpi_server.auth import Auth
+from devpi_server.authorization import SpecialPrincipals
 from devpi_server.config import hookimpl
 from devpi_server.config import traced_pluggy_call
 from devpi_server.model.base import BaseIndex
@@ -13,9 +14,7 @@ from devpi_server.replica import REPLICA_USER_NAME
 from devpi_server.views import abort
 from pyramid.authorization import ACLHelper
 from pyramid.authorization import Allow
-from pyramid.authorization import Authenticated
 from pyramid.authorization import Deny
-from pyramid.authorization import Everyone
 from pyramid.httpexceptions import HTTPFound
 from pyramid.interfaces import ISecurityPolicy
 from pyramid.request import RequestLocalCache
@@ -34,6 +33,9 @@ class RootFactory:
             raise TypeError("context must be a stage")
         self.context = context
         self.xom = request.registry['xom']
+        self.principals_index_create_remote = (
+            self.xom.config.principals_index_create_remote
+        )
         self.principals_user_create = self.xom.config.principals_user_create
         self.restrict_modify = self.xom.config.restrict_modify
         self.hook = self.xom.config.hook
@@ -73,7 +75,7 @@ class RootFactory:
     @cached_property
     def __acl__(self):
         acl = [
-            (Allow, Everyone, Permission.UserLogin),
+            (Allow, SpecialPrincipals.Everyone, Permission.UserLogin),
             (Allow, REPLICA_USER_NAME, Permission.PkgRead),
         ]
         if self.restrict_modify is None:
@@ -86,6 +88,7 @@ class RootFactory:
                     (Allow, "root", Permission.UserModify),
                     (Allow, "root", Permission.UserModifyPassword),
                     (Allow, "root", Permission.IndexCreate),
+                    (Allow, "root", Permission.IndexCreateRemote),
                 ]
             )
             if self.username:
@@ -103,6 +106,15 @@ class RootFactory:
                         (Allow, self.username, Permission.IndexCreate),
                     ]
                 )
+                if self.principals_index_create_remote.intersection(
+                    {
+                        self.username,
+                        SpecialPrincipals.Authenticated,
+                        SpecialPrincipals.Everyone,
+                        SpecialPrincipals.User,
+                    }
+                ):
+                    acl.append((Allow, self.username, Permission.IndexCreateRemote))
         else:
             if self.username:
                 acl.extend(
@@ -120,6 +132,7 @@ class RootFactory:
                         (Allow, principal, Permission.UserModify),
                         (Allow, principal, Permission.UserModifyPassword),
                         (Allow, principal, Permission.IndexCreate),
+                        (Allow, principal, Permission.IndexCreateRemote),
                     ]
                 )
         stage = self._stage
@@ -296,9 +309,9 @@ class DevpiSecurityPolicy:
         # use the identity to build a list of principals, and pass them
         # to the ACLHelper to determine allowed/denied
         identity = request.identity
-        principals = set([Everyone])
+        principals = {SpecialPrincipals.Everyone}
         if identity is not None:
-            principals.add(Authenticated)
+            principals.add(SpecialPrincipals.Authenticated)
             principals.add(identity.username)
             principals.update(":" + g for g in identity.groups)
         if not isinstance(context, RootFactory):

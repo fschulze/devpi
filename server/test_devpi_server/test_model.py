@@ -1852,8 +1852,12 @@ def test_ensure_acl_list():
     assert ensure_acl_list("foo,bar") == ["foo", "bar"]
     assert ensure_acl_list(" foo , bar ") == ["foo", "bar"]
     assert ensure_acl_list(" foo , bar ") == ["foo", "bar"]
-    assert ensure_acl_list(" :anonymous: , FOO ,:AuTheNTicated: ") == [
-        ":ANONYMOUS:", "FOO", ":AUTHENTICATED:"]
+    assert ensure_acl_list(" :anonymous: , FOO ,:AuTheNTicated: , :UsER:") == [
+        ":ANONYMOUS:",
+        "FOO",
+        ":AUTHENTICATED:",
+        ":USER:",
+    ]
     with pytest.raises(InvalidIndexconfig):
         assert isinstance(ensure_acl_list(None), list)
     with pytest.raises(InvalidIndexconfig):

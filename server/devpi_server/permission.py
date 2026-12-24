@@ -8,6 +8,7 @@ class Permission(StrEnum):
     DelProject = "del_project"
     DelVerdata = "del_verdata"
     IndexCreate = "index_create"
+    IndexCreateRemote = "index_create_remote"
     IndexDelete = "index_delete"
     IndexModify = "index_modify"
     PkgRead = "pkg_read"
